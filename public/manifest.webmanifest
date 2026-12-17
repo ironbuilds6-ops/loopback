@@ -1,0 +1,10 @@
+{
+  "name": "Loopback",
+  "short_name": "Loopback",
+  "description": "E-waste triage: decide, drop off, and prove it.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F6EF",
+  "theme_color": "#0F4C3A",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
