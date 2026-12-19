@@ -21,7 +21,8 @@ const SAMPLES = [
 
 export default function Scan() {
   const nav = useNavigate()
-  const input = useRef(null)
+  const camera = useRef(null)
+  const gallery = useRef(null)
   const [file, setFile] = useState(null)
   const [sample, setSample] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -51,7 +52,8 @@ export default function Scan() {
   function clearPhoto() {
     setFile(null)
     setSample(null)
-    if (input.current) input.current.value = ''
+    if (camera.current) camera.current.value = ''
+    if (gallery.current) gallery.current.value = ''
   }
 
   async function run() {
@@ -120,11 +122,19 @@ export default function Scan() {
       <h1>Scan your e-waste</h1>
       <p className="lede">Take one clear photo. It can show a single device or a pile: spread the items apart so each one is visible. We'll identify up to 8 kinds of item at once.</p>
 
+      {/* Two inputs: one opens the camera, the other opens the photo gallery or file picker. */}
       <input
-        ref={input}
+        ref={camera}
         type="file"
         accept="image/*"
         capture="environment"
+        hidden
+        onChange={(e) => { setFile(e.target.files?.[0] ?? null); setSample(null); setError('') }}
+      />
+      <input
+        ref={gallery}
+        type="file"
+        accept="image/*"
         hidden
         onChange={(e) => { setFile(e.target.files?.[0] ?? null); setSample(null); setError('') }}
       />
@@ -132,10 +142,16 @@ export default function Scan() {
       {preview ? (
         <img src={preview} alt="Selected items" className="preview" />
       ) : (
-        <button type="button" className="dropzone" onClick={() => input.current?.click()}>
-          <strong>Take or choose a photo</strong>
-          <span>JPG, PNG, or WebP</span>
-        </button>
+        <div className="picker">
+          <button type="button" className="dropzone" onClick={() => camera.current?.click()}>
+            <strong>Take a photo</strong>
+            <span>Opens your camera</span>
+          </button>
+          <button type="button" className="dropzone alt" onClick={() => gallery.current?.click()}>
+            <strong>Choose from gallery</strong>
+            <span>JPG, PNG, or WebP</span>
+          </button>
+        </div>
       )}
 
       {error && <p className="error" role="alert">{error}</p>}

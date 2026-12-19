@@ -217,3 +217,8 @@ h3 { font-family: var(--display); font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
 .sample-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; display: block; }
 .hero-note { margin-top: .6rem; font-size: .95rem; color: #C9D9CD; }
 .hero-note a { color: var(--gold); }
+
+/* camera + gallery pickers */
+.picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; }
+.picker .dropzone { min-height: 150px; }
+.dropzone.alt { border-style: solid; border-width: 1.5px; border-color: var(--line); }
