@@ -12,10 +12,18 @@ const STAGES = {
   saving: 'Working out the best next step for each…',
 }
 
+// Built-in photos so anyone can try the app without e-waste to hand.
+const SAMPLES = [
+  { id: 'phone', src: '/samples/swollen-phone.jpg', label: 'Cracked phone with a swollen battery' },
+  { id: 'pile', src: '/samples/pile-bin.jpg', label: 'A bin of mixed dead devices' },
+  { id: 'laptop', src: '/samples/broken-laptop.jpg', label: 'Laptop with a cracked screen' },
+]
+
 export default function Scan() {
   const nav = useNavigate()
   const input = useRef(null)
   const [file, setFile] = useState(null)
+  const [sample, setSample] = useState(null)
   const [preview, setPreview] = useState(null)
   const [stage, setStage] = useState('idle')
   const [error, setError] = useState('')
@@ -26,6 +34,25 @@ export default function Scan() {
     setPreview(url)
     return () => URL.revokeObjectURL(url)
   }, [file])
+
+  async function pickSample(s) {
+    setError('')
+    try {
+      const res = await fetch(s.src)
+      if (!res.ok) throw new Error('Could not load the sample photo.')
+      const blob = await res.blob()
+      setFile(new File([blob], `${s.id}.jpg`, { type: 'image/jpeg' }))
+      setSample(s.id)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  function clearPhoto() {
+    setFile(null)
+    setSample(null)
+    if (input.current) input.current.value = ''
+  }
 
   async function run() {
     setError('')
@@ -62,7 +89,8 @@ export default function Scan() {
         return {
           scan_id: scanId,
           image_path: path,
-          ai_output: { ...it, meta: data.meta },
+          // sample: true keeps built-in photos out of the accuracy numbers
+          ai_output: { ...it, meta: data.meta, ...(sample ? { sample: true } : {}) },
           device_type: it.device_type,
           brand: it.brand,
           model_guess: it.model_guess,
@@ -98,7 +126,7 @@ export default function Scan() {
         accept="image/*"
         capture="environment"
         hidden
-        onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError('') }}
+        onChange={(e) => { setFile(e.target.files?.[0] ?? null); setSample(null); setError('') }}
       />
 
       {preview ? (
@@ -114,9 +142,25 @@ export default function Scan() {
       {busy && <p className="note" role="status">{STAGES[stage]}</p>}
 
       <div className="row">
-        {preview && <button className="btn" onClick={() => { setFile(null); input.current.value = '' }} disabled={busy}>Choose another photo</button>}
+        {preview && <button className="btn" onClick={clearPhoto} disabled={busy}>Choose another photo</button>}
         <button className="btn primary" onClick={run} disabled={!file || busy}>{busy ? 'Working…' : 'Identify the items'}</button>
       </div>
+
+      {!preview && (
+        <section className="samples" aria-labelledby="samples-title">
+          <h2 id="samples-title">No dead devices handy? Try a sample photo</h2>
+          <p className="fine">Tap one, then press Identify. These are AI-generated images made for demonstration, not photos of real devices.</p>
+          <div className="sample-grid">
+            {sample === null && SAMPLES.map((s) => (
+              <button key={s.id} type="button" className="sample-btn" onClick={() => pickSample(s)} disabled={busy}>
+                <img src={s.src} alt="" loading="lazy" />
+                <span>{s.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <p className="fine">Photos are sent to Google's Gemini API for identification. Don't include faces, documents, or screens with personal data.</p>
     </section>
   )

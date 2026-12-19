@@ -46,6 +46,10 @@ The public Supabase URL and publishable key are built in. To use your own projec
 4. Load recyclers with `supabase/seed_recyclers_template.sql`, using the official authorized-recycler list.
 5. To give an account a desk, set `owner_id` on a row in `collection_points` or `recyclers` to that user's id.
 
+## Try it without e-waste
+
+The scan page has three built-in sample photos (`public/samples`) so reviewers can try the app without dead devices. They are AI-generated images made for demonstration. Scans made from them are tagged and left out of the accuracy numbers on the Evaluation page.
+
 ## Data sources
 
 Recyclers come from the Maharashtra Pollution Control Board's published list of authorized e-waste dismantlers and recyclers. The list gives addresses, not coordinates, so map pins are approximate. It does not say which devices each recycler accepts, so accepted categories are a general assumption and users are told to call ahead. All rows are marked as not independently verified.

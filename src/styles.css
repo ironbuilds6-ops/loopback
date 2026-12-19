@@ -208,3 +208,12 @@ legend { font-weight: 600; padding: 0 .3rem; }
 .chip.demo { background: var(--gold); color: var(--mask-deep); margin-left: .5rem; font-weight: 600; }
 .desk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: .7rem .2rem; }
 h3 { font-family: var(--display); font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+
+/* sample photos */
+.samples { margin-top: 2rem; padding-top: 1.2rem; border-top: 2px solid var(--line); }
+.sample-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: .8rem 0 1.2rem; }
+.sample-btn { display: grid; gap: .4rem; text-align: left; padding: .4rem; background: var(--silk); border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; font: 400 .9rem var(--body); color: var(--ink); }
+.sample-btn:hover:not(:disabled) { border-color: var(--mask); }
+.sample-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; display: block; }
+.hero-note { margin-top: .6rem; font-size: .95rem; color: #C9D9CD; }
+.hero-note a { color: var(--gold); }

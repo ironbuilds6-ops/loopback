@@ -40,6 +40,7 @@ export default function Impact() {
         <div><dt>Estimated kg confirmed</dt><dd>{n(s.est_kg_confirmed).toFixed(1)}</dd></div>
         <div><dt>Hazardous items routed safely</dt><dd>{n(s.hazardous_items_routed)}</dd></div>
       </dl>
+      {n(s.sample_scans) > 0 && <p className="fine">{n(s.sample_scans)} of the scans above used the built-in sample photos.</p>}
 
       <section className="block">
         <h2>What the triage recommended</h2>

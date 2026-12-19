@@ -33,6 +33,7 @@ export default function Landing() {
             <Link className="btn gold" to="/scan">Scan a device</Link>
             <Link className="btn ghost" to="/impact">See the impact</Link>
           </div>
+          <p className="hero-note">No dead device handy? <Link to="/scan">Try a sample photo</Link>.</p>
         </div>
         <HeroTrace />
       </section>
