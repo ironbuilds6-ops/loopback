@@ -14,6 +14,8 @@ const json = (body: unknown, status = 200) =>
   });
 
 const MAX_ITEMS = 8;
+// Scans allowed per person in any 24 hours. Override with the DAILY_SCAN_LIMIT secret.
+const DEFAULT_DAILY_LIMIT = 30;
 
 const DEVICE_TYPES = [
   "mobile_phone", "laptop", "tablet", "desktop", "monitor_tv", "small_appliance",
@@ -153,6 +155,7 @@ Deno.serve(async (req: Request) => {
 
     const preferred = Deno.env.get("GEMINI_MODEL");
     const models = [...new Set([...(preferred ? [preferred] : []), ...FALLBACK_MODELS])];
+    const dailyLimit = Number(Deno.env.get("DAILY_SCAN_LIMIT")) || DEFAULT_DAILY_LIMIT;
 
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(
@@ -168,6 +171,17 @@ Deno.serve(async (req: Request) => {
     const imagePath = body?.image_path;
     if (typeof imagePath !== "string" || !imagePath.startsWith(`${userData.user.id}/`) || imagePath.includes("..")) {
       return json({ error: "Invalid image_path" }, 400);
+    }
+
+    // Per-person daily cap, counted from this person's uploads (one per scan). Fails open on lookup errors.
+    const { data: files } = await supabase.storage.from("device-images").list(userData.user.id, {
+      limit: 200,
+      sortBy: { column: "created_at", order: "desc" },
+    });
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+    const recent = (files ?? []).filter((f: any) => f.created_at && Date.parse(f.created_at) > since).length;
+    if (recent > dailyLimit) {
+      return json({ error: `Daily scan limit reached (${dailyLimit}). Please try again tomorrow.` }, 429);
     }
 
     const { data: blob, error: dlErr } = await supabase.storage.from("device-images").download(imagePath);
